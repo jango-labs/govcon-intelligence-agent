@@ -79,6 +79,23 @@ Commercial services (for example paid market-intelligence subscriptions) are **n
 
 Runs locally. No telemetry, no phone-home. The only outbound requests go to the sources you enable (and an LLM provider only if you configure one). Secrets live in `.env` (gitignored) or your OS keyring. See [SECURITY.md](SECURITY.md).
 
+## How AI is used
+
+| Concern | Approach |
+|---|---|
+| Where AI is used | Optional: translating or rephrasing plain-English questions and answers (Ollama, Anthropic or an OpenAI-compatible endpoint you configure) |
+| Where deterministic code is used | Discovery, new/changed detection, recompete and incumbent detection, the six-factor score, the Excel report and the answers themselves |
+| Hallucination control | The model can never add facts: answers are computed from stored records, and the tool works fully without any model |
+| Cost | No AI provider is called unless you configure one; hosted providers bill you directly |
+
+## Development approach
+
+I defined the problem, the data-source and licensing boundary, the scoring model and the "verified vs. estimated" honesty rules, and reviewed the results. The code was produced through **AI-assisted development** (Anthropic's Claude Code) under my direction and review, with tests on every push.
+
+## Related projects
+
+Part of [Jango Labs](https://github.com/jango-labs).
+
 ## Documentation
 
 [INSTALL](INSTALL.md) · [CONFIGURATION](CONFIGURATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Scoring](docs/SCORING.md) · [Connectors](docs/CONNECTORS.md) · [Data sources](docs/DATA_SOURCES.md) · [Licensing](docs/LICENSING.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
