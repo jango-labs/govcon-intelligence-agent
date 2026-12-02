@@ -19,8 +19,9 @@ const PATTERNS = [
   ['private IPv4', /\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b/],
   ['email address', /\b[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com|github\.com|example\.(?:com|org)|anthropic\.com)[A-Za-z0-9.-]+\.[a-z]{2,}\b/i],
 ];
-// Project-specific words that must never appear (extend locally via GOVCON_SCAN_EXTRA="word1,word2").
-const WORDS = ['unissant', 'nextstage', 'govwin', 'g2x', 'jangounwalla', ...(process.env.GOVCON_SCAN_EXTRA ?? '').split(',').filter(Boolean)];
+// Licensed commercial products that must never appear outside the licensing docs. Private words (names, hosts)
+// are supplied at run time via GOVCON_SCAN_EXTRA="word1,word2" (CI reads a repository secret) so they are not published here.
+const WORDS = ['govwin', 'g2x', ...(process.env.GOVCON_SCAN_EXTRA ?? '').split(',').filter(Boolean)];
 // Allowed contexts for vendor words: docs that explain the licensed-source boundary.
 const WORD_ALLOWED_FILES = /^(docs\/(LICENSING|CONNECTORS|DATA_SOURCES)\.md|README\.md|SECURITY\.md|CHANGELOG\.md|scripts\/scan-secrets\.mjs|\.github\/.*)$/;
 const SKIP = /^(package-lock\.json|node_modules\/|docs\/images\/|examples\/.*\.xlsx$|.*\.(png|jpg|ico|svg)$)/;
