@@ -12,12 +12,12 @@ All screenshots in this repository use **synthetic demo data** (fictional compan
 
 | Aspect | Assessment |
 |---|---|
-| **Operational maturity** | **Validated, not in routine use.** Built and run against live public sources during development (November 2026); not currently scheduled for daily runs on the author's machine. |
-| **Public edition** | **Full application.** |
+| **Operational maturity** | **Operational, in daily business use.** The author's private deployment has produced the daily opportunity report every day since 21 October 2026 (45 consecutive daily reports to 4 December 2026, no missed days) as a scheduled, continuously running service, and the reports are used in real business-development work. That deployment is part of a larger private system and is not published. |
+| **Public edition** | **Full application, sanitized.** A standalone edition of the same opportunity pipeline: public sources only, no private data, configuration or integrations from the operational deployment. |
 | **Public release** | **1.0.0-rc.1, release candidate** (first release). |
 | **Supported platforms** | Linux and Windows (tests on every pull request in CI) and macOS (verified from a fresh clone). Requires Node.js 24 or newer. |
 | **Validation** | 2026-12-04, fresh clone on macOS: type-check, 38/38 tests, synthetic two-day demo. CI on every pull request: Ubuntu and Windows. |
-| **Before a stable 1.0.0** | A period of scheduled daily runs against live SAM.gov and USAspending data to confirm source handling and rate limits, and macOS CI once hosted macOS runners are available to the organisation. |
+| **Before a stable 1.0.0** | A period of scheduled daily runs of this public edition itself (separately from the private deployment) against live SAM.gov and USAspending data to confirm source handling and rate limits, and macOS CI once hosted macOS runners are available to the organisation. |
 
 Operational maturity describes the author's own installation; public release maturity describes this repository.
 
