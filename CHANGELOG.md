@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- README: operational maturity corrected. The author's private deployment has produced the daily report every day since 2026-10-21 and is in business use; the public edition is a sanitized standalone edition and remains a release candidate.
+
 ## 1.0.0-rc.1: release candidate
 
 - First published release.
