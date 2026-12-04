@@ -6,12 +6,12 @@ permissions: { contents: read }
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    # macOS hosted runners are sometimes unavailable; that must not fail the build.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { os: [ubuntu-latest, macos-latest, windows-latest] }
+      # macOS runs in its own workflow (macos.yml): a queued macOS runner that never starts
+      # was cancelling this workflow and marking pull requests as failed.
+      matrix: { os: [ubuntu-latest, windows-latest] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
