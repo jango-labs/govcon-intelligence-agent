@@ -1,12 +1,16 @@
 {
   "name": "govcon-intelligence-agent",
-  "version": "0.9.0",
+  "version": "1.0.0-rc.1",
   "description": "Open-source federal contracting (GovCon) opportunity intelligence agent: discovers opportunities from public sources, scores them, and writes a daily Excel report.",
   "type": "module",
   "private": false,
   "license": "MIT",
-  "engines": { "node": ">=24" },
-  "bin": { "govcon": "bin/govcon.mjs" },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "govcon": "bin/govcon.mjs"
+  },
   "scripts": {
     "govcon": "node bin/govcon.mjs",
     "setup": "node bin/govcon.mjs setup",
@@ -32,5 +36,12 @@
   "overrides": {
     "uuid": "^11.1.1"
   },
-  "keywords": ["govcon", "federal-contracting", "sam-gov", "usaspending", "opportunity-intelligence", "excel-report"]
+  "keywords": [
+    "govcon",
+    "federal-contracting",
+    "sam-gov",
+    "usaspending",
+    "opportunity-intelligence",
+    "excel-report"
+  ]
 }

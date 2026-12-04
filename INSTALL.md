@@ -70,3 +70,8 @@ Runs a `daemon` service (daily run) and a `ui` service (published on `127.0.0.1:
 ## Troubleshooting
 
 `npm run doctor` explains most problems. A run that ends **PARTIAL** lists which source hit a limit or failed and why; it is not an error in your setup.
+
+## Validated installation
+
+- **Platforms:** Linux and Windows (tests on every pull request in CI) and macOS (verified from a fresh clone). Requires Node.js 24 or newer.
+- **Last validated:** 2026-12-04, fresh clone on macOS: type-check, 38/38 tests, synthetic two-day demo. CI on every pull request: Ubuntu and Windows.
