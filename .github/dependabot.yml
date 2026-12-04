@@ -1,11 +1,21 @@
 version: 2
+# Minor and patch updates arrive as one grouped pull request per ecosystem and directory;
+# GitHub Actions updates arrive as one grouped pull request. Every update must pass the required checks.
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule: { interval: weekly }
+    open-pull-requests-limit: 5
     ignore:
-      # Keep type definitions aligned with the supported Node.js version (24) and avoid untested major bumps.
       - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
       - { dependency-name: "typescript", update-types: ["version-update:semver-major"] }
       - { dependency-name: "vitest", update-types: ["version-update:semver-major"] }
-  - { package-ecosystem: github-actions, directory: "/", schedule: { interval: weekly } }
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
+    groups:
+      github-actions:
+        patterns: ["*"]
