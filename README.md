@@ -8,6 +8,19 @@ An open-source, local-first agent that finds U.S. federal contracting opportunit
 
 All screenshots in this repository use **synthetic demo data** (fictional companies, `example.com` links).
 
+## Maturity
+
+| Aspect | Assessment |
+|---|---|
+| **Operational maturity** | **Validated, not in routine use.** Built and run against live public sources during development (November 2026); not currently scheduled for daily runs on the author's machine. |
+| **Public edition** | **Full application.** |
+| **Public release** | **1.0.0-rc.1, release candidate** (first release). |
+| **Supported platforms** | Linux and Windows (tests on every pull request in CI) and macOS (verified from a fresh clone). Requires Node.js 24 or newer. |
+| **Validation** | 2026-12-04, fresh clone on macOS: type-check, 38/38 tests, synthetic two-day demo. CI on every pull request: Ubuntu and Windows. |
+| **Before a stable 1.0.0** | A period of scheduled daily runs against live SAM.gov and USAspending data to confirm source handling and rate limits, and macOS CI once hosted macOS runners are available to the organisation. |
+
+Operational maturity describes the author's own installation; public release maturity describes this repository.
+
 ## Why
 
 Capture teams spend hours each week combing SAM.gov, forecasts and award data. This tool does the sweep for you, every morning, on your own machine: no SaaS, no account, no telemetry.
