@@ -9,7 +9,7 @@ if [ -n "${FIH_PG_BIN:-}" ]; then command -v cygpath >/dev/null && FIH_PG_BIN="$
 mkdir -p "$STATE/logs"; chmod 700 "$STATE"
 if [ ! -f "$DATA/PG_VERSION" ]; then
   PW="$(mktemp)"; trap 'rm -f "$PW"' EXIT; printf '%s' "$FIH_PG_PASSWORD" > "$PW"
-  initdb -D "$DATA" -U fih_admin --pwfile="$PW" --auth=scram-sha-256 >/dev/null
+  initdb -D "$DATA" -U fih_admin -E UTF8 --no-locale --pwfile="$PW" --auth=scram-sha-256 >/dev/null
 fi
 SOCK="-c unix_socket_directories=''"; command -v cygpath >/dev/null && SOCK=""   # Windows has no socket directory to disable, and keeps the quotes literally
 pg_ctl -D "$DATA" status >/dev/null 2>&1 || pg_ctl -D "$DATA" -o "-p $PORT -c listen_addresses=127.0.0.1 $SOCK" -l "$STATE/logs/postgres.log" -w start || { tail -20 "$STATE/logs/postgres.log"; exit 1; }
