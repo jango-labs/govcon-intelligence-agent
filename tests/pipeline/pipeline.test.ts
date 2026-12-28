@@ -267,7 +267,7 @@ describe('daily pipeline run (GovWin fake, G2X signed out)', () => {
     const before = Number((await q(`select count(*) n from pipeline_opp`)).rows[0].n);
     const r = await runPipeline({ dryRun: true, trigger: 'manual', skipGovWinVerify: true });
     expect(Number((await q(`select count(*) n from pipeline_opp`)).rows[0].n)).toBe(before); expect(Number((await q(`select count(*) n from pipeline_run`)).rows[0].n)).toBe(0);
-    expect(r.file).toMatch(/dryrun\/GovCon_Pipeline_\d{4}-\d{2}-\d{2}\.xlsx$/); expect(r.validation).toMatchObject({ ok: true });
+    expect(r.file).toMatch(/dryrun[\\/]GovCon_Pipeline_\d{4}-\d{2}-\d{2}\.xlsx$/); expect(r.validation).toMatchObject({ ok: true });
   });
   it('real run: dedupes, filters irrelevant records, classifies recompetes, and flags the run PARTIAL because G2X was unavailable', async () => {
     const r = await runPipeline({ trigger: 'manual', skipGovWinVerify: true });
