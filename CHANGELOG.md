@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+**Breaking: the repository now holds the full Federal Intelligence Hub**, replacing the smaller standalone edition (1.0.0-rc.1).
+- Adds pipeline discovery with keyword management, research screens, Ask Intelligence, watchlists and briefings.
+- Storage is Postgres 17 instead of SQLite. There is no migration from the earlier edition.
+- GovWin IQ is a standard source; G2X and the G2X/OSAI email feeds are optional and configured separately.
+- Removed: demo mode, sample data, CSV and plugin connectors, the optional hosted-LLM providers, Docker files.
+
 - README: operational maturity corrected. The author's private deployment has produced the daily report every day since 2026-10-21 and is in business use; the public edition is a sanitized standalone edition and remains a release candidate.
 
 ## 1.0.0-rc.1: release candidate

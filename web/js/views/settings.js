@@ -1,0 +1,61 @@
+import { h, mount, chip, fmtDT, toast, busy, table, confirmDlg } from '../ui.js';
+import { api } from '../api.js';
+
+const TABS = ['Data sources', 'Scoring', 'Source permissions', 'Publication', 'Integrations', 'AI & cost', 'Security', 'Audit'];
+
+export async function settings(el, params) {
+  let tab = params.get('tab') ?? TABS[0];
+  const body = h('div');
+  const s = await api.get('/api/settings');
+  const set = async (k, v) => { await api.put('/api/settings/' + k, { value: v }); s.settings[k] = v; toast('Saved'); };
+  const secretRow = (name, label, hint) => {
+    const inp = h('input', { type: 'password', autocomplete: 'off', placeholder: s.secrets[name] ? '•••••••• stored in Keychain — enter a new value to replace' : 'Not set', 'aria-label': label });
+    return h('div', { style: { marginBottom: '12px' } }, h('label', null, label), h('div', { class: 'row' }, inp,
+      h('button', { class: 'btn pri', onclick: async (e) => busy(e.target, async () => { if (!inp.value) return; try { await api.put('/api/secrets/' + name, { value: inp.value }); inp.value = ''; s.secrets[name] = true; toast(label + ' stored in macOS Keychain'); show(); } catch (x) { toast(x.message); } }) }, 'Save securely'),
+      s.secrets[name] ? h('button', { class: 'btn', onclick: async () => { if (await confirmDlg('Remove ' + label + ' from Keychain?', 'Confirm')) { await api.del('/api/secrets/' + name); s.secrets[name] = false; show(); } } }, 'Remove') : null, chip(s.secrets[name] ? 'set' : 'not set', s.secrets[name] ? 'ok' : 'warn')), h('div', { class: 'sub' }, hint));
+  };
+  const text = (key, label, ph) => h('div', { style: { marginBottom: '10px' } }, h('label', null, label), h('input', { type: 'text', 'aria-label': label, placeholder: ph, value: s.settings[key] ?? '', onchange: (e) => set(key, e.target.value) }));
+  const list = (key, label) => h('div', { style: { marginBottom: '10px' } }, h('label', null, label + ' (comma-separated)'), h('input', { type: 'text', 'aria-label': label, value: (s.settings[key] ?? []).join(', '), onchange: (e) => set(key, e.target.value.split(',').map((x) => x.trim()).filter(Boolean)) }));
+  const toggle = (key, label, dflt = false) => h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px', color: 'var(--ink)', margin: '8px 0' } }, h('input', { type: 'checkbox', style: { width: 'auto' }, checked: s.settings[key] ?? dflt, onchange: (e) => set(key, e.target.checked) }), label);
+
+  const panes = {
+    'Data sources': () => [
+      h('section', { class: 'card' }, h('h2', null, 'SAM.gov'), h('div', { class: 'sub', style: { marginBottom: '8px' } }, 'Official opportunities API. Request a free key at SAM.gov (Account Details → API Key). The key is written straight to the macOS Keychain; it is never shown again, logged, or sent to any AI model.'),
+        secretRow('sam_gov_api_key', 'SAM.gov API key', 'Public keys are rate-limited per day; the hub caches responses and spaces requests.'), samTest()),
+      h('section', { class: 'card' }, h('h2', null, 'Yahoo Mail (newsletter ingestion)'), h('div', { class: 'sub', style: { marginBottom: '8px' } }, 'IMAP read-only access with a Yahoo app password (Yahoo Account Security → Generate app password). Create a Yahoo filter that moves forwarded newsletters into a dedicated folder.'),
+        text('yahoo.username', 'Yahoo address', 'you@example.com'), h('h3', null, 'G2X email feed'), toggle('feeds.g2x.enabled', 'Read the G2X feed'), text('feeds.g2x.folder', 'G2X mailbox folder', 'Newsletters'), list('feeds.g2x.allowlist', 'G2X sender domains'), h('h3', null, 'OSAI (Orange Slices) email feed'), toggle('feeds.osai.enabled', 'Read the OSAI feed'), text('feeds.osai.folder', 'OSAI mailbox folder', 'Newsletters'), list('feeds.osai.allowlist', 'OSAI sender domains'), list('yahoo.trusted_forwarders', 'Trusted forwarding addresses (your own addresses that forward newsletters)'),
+        secretRow('yahoo_app_password', 'Yahoo app password', 'Messages must come from an allow-listed domain with passing DKIM/SPF, or from a trusted forwarder with the original sender inside.'), toggle('storage.keep_raw', 'Keep original newsletters in restricted local storage (owner-only files, excluded from exports)', true)),
+      h('section', { class: 'card' }, h('h2', null, 'G2X GovCon'), h('div', { class: 'sub' }, 'Signed in via the official CLI (browser OAuth). Status and sign-in instructions are on the Sources page.'))],
+    'Scoring': () => [h('section', { class: 'card' }, h('h2', null, 'Relevance model weights'), h('div', { class: 'sub', style: { marginBottom: '8px' } }, 'Each component is scored 0–1 and multiplied by its weight. Changes apply to newly ingested items and to re-scoring; open an item to see its breakdown.'),
+      weights())],
+    'Source permissions': () => [h('section', { class: 'card' }, h('h2', null, 'Distribution rights by source'), h('div', { class: 'sub', style: { marginBottom: '10px' } }, 'Authorized access is not permission to redistribute. “none” keeps a source’s content private to you. Raise a source to “internal” only when your subscription terms or written permission allow sharing derived content inside your organization.'),
+      ['g2x_health', 'g2x_fedciv', 'g2x_defense', 'orange_slices', 'g2x_cli'].map((id) => { const cur = (s.settings['distribution.rights'] ?? {})[id] ?? 'none'; return h('div', { class: 'row spread', style: { padding: '6px 0' } }, h('span', null, id), h('select', { style: { width: '160px' }, onchange: (e) => set('distribution.rights', { ...(s.settings['distribution.rights'] ?? {}), [id]: e.target.value }) }, ['none', 'internal', 'public'].map((v) => h('option', { value: v, selected: v === cur }, v)))); }),
+      h('div', { class: 'sub', style: { marginTop: '8px' } }, 'Government sources (USAspending, SAM.gov, GAO) are public facts and need no rights.'))],
+    'Publication': () => [h('section', { class: 'card' }, h('h2', null, 'Publication channels'), h('div', { class: 'banner warn' }, 'Nothing is sent automatically. Email and Teams are disabled until you enable them here, and each send still requires an approved briefing and a passing compliance review.'),
+      toggle('publication.email.enabled', 'Enable email distribution'), text('publication.email.recipients', 'Recipients (JSON array)', '["me@example.com"]'), secretRow('smtp_password', 'SMTP password / app password', 'Used with the SMTP account in publication.email.smtp (default Yahoo SMTP).'),
+      toggle('publication.teams.enabled', 'Enable Microsoft Teams posting'), secretRow('teams_webhook', 'Teams incoming-webhook URL', 'Create a Workflows/incoming webhook for the target channel after confirming organizational policy.'))],
+    'Integrations': () => [h('section', { class: 'card' }, h('h2', null, 'Obsidian export'), h('div', { class: 'sub', style: { marginBottom: '8px' } }, 'Writes Markdown notes only inside “<vault>/Federal Intelligence/”. Never edits other vault files. Licensed text is not exported.'), toggle('obsidian.enabled', 'Enable Obsidian export'), text('obsidian.path', 'Vault folder path', '/path/to/your/vault'),
+      h('button', { class: 'btn pri', onclick: async (e) => busy(e.target, async () => { try { const r = await api.post('/api/obsidian/export'); toast(`Wrote ${r.written} notes (${r.skipped} unchanged/skipped)`); } catch (x) { toast(x.message, 6000); } }) }, 'Export now')),
+      h('section', { class: 'card' }, h('h2', null, 'Company profile'), h('div', { class: 'sub' }, 'Capability areas (from the build specification) used for the optional company lens — no vehicles or past performance are asserted until verified documents are imported.'), h('div', null, s.profile.capabilities.map((c) => chip(c, 'acc'))), h('div', { class: 'sub', style: { marginTop: '6px' } }, 'Target agencies: ' + s.profile.targetAgencies.join(', ')))],
+    'AI & cost': () => [h('section', { class: 'card' }, h('h2', null, 'Model provider'), h('div', { class: 'sub', style: { marginBottom: '8px' } }, 'Default is deterministic (rules + templates, $0). Optional providers add fluency but never supply facts. Paid usage is capped.'),
+      h('label', null, 'Provider'), h('select', { onchange: (e) => set('llm.provider', e.target.value) }, [['deterministic', 'Deterministic (no model, free)'], ['ollama', 'Local Ollama (free)'], ['anthropic', 'Anthropic API (paid — requires key and cap)']].map(([v, t]) => h('option', { value: v, selected: (s.settings['llm.provider'] ?? 'deterministic') === v }, t))),
+      text('llm.model', 'Model name', 'e.g. qwen3.5:9b or claude-sonnet-5-5'), h('div', { style: { height: '8px' } }), secretRow('anthropic_api_key', 'Anthropic API key', 'A Claude desktop subscription does not include API usage; API billing is separate. Estimated cost is shown before enabling.'),
+      text('llm.monthly_cost_cap_usd', 'Monthly cost cap (USD)', '0'))],
+    'Security': () => [h('section', { class: 'card' }, h('h2', null, 'Change password'), passwordForm()), h('section', { class: 'card' }, h('h2', null, 'Backups'), h('div', { class: 'sub', style: { marginBottom: '8px' } }, 'Nightly encrypted-at-rest-volume dumps with 14-day rotation (see docs/BACKUP_RESTORE.md).'), h('button', { class: 'btn', onclick: async (e) => busy(e.target, async () => { await api.post('/api/jobs/run', { kind: 'backup.run' }); toast('Backup queued'); }) }, 'Run backup now'))],
+    'Audit': async () => { const rows = await api.get('/api/audit'); return [h('section', { class: 'card flush' }, table(['When', 'Actor', 'Action', 'Subject'], rows.map((r) => h('tr', null, h('td', null, fmtDT(r.at)), h('td', null, r.actor), h('td', null, r.action), h('td', null, r.subject ?? '')))))]; },
+  };
+  function samTest() { const out = h('div', { class: 'sub', style: { marginTop: '6px' } }); return h('div', null, h('button', { class: 'btn', disabled: !s.secrets.sam_gov_api_key, onclick: async (e) => busy(e.target, async () => { const r = await api.post('/api/sam/test'); mount(out, h('div', { class: 'banner ' + (r.ok ? 'ok' : 'bad') }, r.detail, r.sample ? ` — e.g. “${r.sample.slice(0, 80)}”` : '')); }) }, 'Test connection (live query)'), out); }
+  function weights() {
+    const w = { ...s.defaults.weights, ...(s.settings['scoring.weights'] ?? {}) };
+    const rows = Object.keys(s.defaults.weights).map((k) => { const lab = h('span', null, String(w[k])); return h('div', { class: 'row', style: { padding: '4px 0' } }, h('span', { style: { width: '230px' } }, k.replace(/_/g, ' ')), h('input', { type: 'range', min: 0, max: 30, value: w[k], style: { flex: 1 }, oninput: (e) => { w[k] = Number(e.target.value); lab.textContent = String(w[k]); } }), lab); });
+    return h('div', null, rows.map((r) => r), h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn pri', onclick: () => set('scoring.weights', w) }, 'Save weights'), h('button', { class: 'btn', onclick: () => { set('scoring.weights', s.defaults.weights).then(show); } }, 'Reset to defaults')));
+  }
+  function passwordForm() { const c = h('input', { type: 'password', placeholder: 'Current password', autocomplete: 'current-password' }), n = h('input', { type: 'password', placeholder: 'New password (12+ characters)', autocomplete: 'new-password' }); return h('div', { class: 'grid' }, c, n, h('button', { class: 'btn pri', onclick: async (e) => busy(e.target, async () => { try { await api.post('/api/password', { current: c.value, next: n.value }); toast('Password changed — please sign in again'); location.reload(); } catch (x) { toast(x.message); } }) }, 'Change password')); }
+  async function show() {
+    const nodes = await panes[tab]();
+    mount(body, nodes);
+  }
+  mount(el, h('div', { class: 'top' }, h('div', null, h('h1', null, 'Settings'), h('div', { class: 'sub' }, 'Secrets are write-only and live in the macOS Keychain'))),
+    h('div', { class: 'tabs', role: 'tablist' }, TABS.map((t) => h('button', { role: 'tab', 'aria-selected': t === tab ? 'true' : 'false', class: t === tab ? 'on' : '', onclick: (e) => { tab = t; for (const b of e.target.parentNode.children) { b.classList.toggle('on', b === e.target); b.setAttribute('aria-selected', b === e.target ? 'true' : 'false'); } show(); } }, t))), body);
+  await show();
+}

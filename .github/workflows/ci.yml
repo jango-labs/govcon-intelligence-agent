@@ -6,17 +6,23 @@ permissions: { contents: read }
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      # macOS runs in its own workflow (macos.yml): a queued macOS runner that never starts
-      # was cancelling this workflow and marking pull requests as failed.
       matrix: { os: [ubuntu-latest, windows-latest] }
+    defaults: { run: { shell: bash } }
+    env:
+      FIH_PG_PASSWORD: ci-only-throwaway
+      FIH_SECRET_POSTGRES: ci-only-throwaway
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - name: Start a throwaway Postgres
+        run: |
+          export FIH_PG_BIN="${PGBIN:-$(pg_config --bindir)}"
+          FIH_STATE_DIR="$RUNNER_TEMP/fih" bash ops/local-db.sh
       - run: npm run typecheck
       - run: npm test
-      - run: node bin/govcon.mjs demo --two-days
