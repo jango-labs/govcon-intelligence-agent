@@ -6,13 +6,12 @@ Please report privately through GitHub's **"Report a vulnerability"** (Security 
 
 ## Design
 
-- **Local only.** The web UI binds to `127.0.0.1` by default. Binding elsewhere requires `GOVCON_UI_TOKEN`; the server refuses to start otherwise.
-- **No telemetry, no phone-home, no auto-update.** Outbound requests go only to sources you enable, and to an LLM provider only if you configure one.
-- **Secrets** come from `.env` (gitignored) or the OS keyring. They are never written to the database, reports or logs; log lines and URLs are redacted.
-- **UI hardening:** strict Content-Security-Policy, Host-header allow-list (DNS-rebinding defence), CSRF header on state-changing requests, `textContent`-only rendering, path-traversal protection on report downloads.
-- **LLM boundary:** a model can only translate a question into a whitelisted filter or rephrase results under a no-new-facts check. It never receives secrets, and is off by default.
-- **Dependencies:** one runtime dependency (`exceljs`). CI runs `npm audit` and a secret scan.
+- **Loopback only.** The server listens on `127.0.0.1`. Put your own authenticated HTTPS proxy in front if others need access.
+- **Password sign-in** (scrypt), throttled, with hashed session tokens. Single user: no roles.
+- **No telemetry, no auto-update.** Outbound requests go only to the sources you use, and to a local model if you run one.
+- **Secrets** are kept in the macOS Keychain, or an owner-only file elsewhere. They are never written to reports or logs.
+- **Licensed data.** GovWin IQ, G2X and newsletter content stay on your machine; use them only as your own licences allow.
 
 ## Your responsibilities
 
-Keep `.env` private, rotate any key you accidentally expose, use the data in line with each provider's terms, and don't expose the UI to a network without a token and TLS termination you control. Run `npm run scan:secrets` before publishing a fork.
+Rotate any key you expose and run `npm run scan:secrets` before publishing a fork.
