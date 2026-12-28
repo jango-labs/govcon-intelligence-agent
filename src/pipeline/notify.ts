@@ -5,7 +5,7 @@ import { getS } from './settings.ts';
 import { getSecret } from '../secrets/keychain.ts';
 import { copyFile, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, resolve, sep } from 'node:path';
 import { existsSync } from 'node:fs';
 import { oneDriveRunning, notifyMac, ONEDRIVE_WARNING } from './onedrive.ts';
 
@@ -18,7 +18,7 @@ export async function publishReport(runId: number): Promise<PublishOutcome> {
   if ((dir || teams) && (await getS('pipeline.export_rights')) !== 'confirmed_internal') return { onedrive: dir ? 'blocked: GovWin export/sharing rights not confirmed in Settings' : 'off', teams: teams ? 'blocked: GovWin export/sharing rights not confirmed in Settings' : 'off' };
   if (dir) {
     const root = resolve(homedir(), 'Library', 'CloudStorage'); const target = resolve(dir.startsWith('~/') ? homedir() + dir.slice(1) : dir);
-    if (!target.startsWith(root + '/')) out.onedrive = 'blocked: the folder must be inside ~/Library/CloudStorage (a synced OneDrive folder)';
+    if (!target.startsWith(root + sep)) out.onedrive = 'blocked: the folder must be inside ~/Library/CloudStorage (a synced OneDrive folder)';
     else try { await mkdir(target, { recursive: true }); await copyFile(r.report_file, join(target, basename(r.report_file))); out.onedrive = `copied to ${join(target, basename(r.report_file))}`; if (!(await oneDriveRunning())) { out.onedrive += ` — WARNING: ${ONEDRIVE_WARNING}`; await notifyMac(ONEDRIVE_WARNING); } } catch (e) { out.onedrive = 'failed: ' + (e as Error).message.slice(0, 120); }
   }
   if (teams) {
