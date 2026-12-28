@@ -1,0 +1,45 @@
+{
+  "name": "Example Federal Services",
+  "capabilities": [
+    {
+      "id": "cloud",
+      "label": "Cloud engineering",
+      "pattern": "cloud|AWS|Azure|migration|hosting"
+    },
+    {
+      "id": "cyber",
+      "label": "Cybersecurity",
+      "pattern": "cyber|zero trust|vulnerability|SOC"
+    },
+    {
+      "id": "data",
+      "label": "Data platforms",
+      "pattern": "data platform|analytics|database|dashboard"
+    },
+    {
+      "id": "ai",
+      "label": "AI and advanced analytics",
+      "pattern": "AI|artificial intelligence|machine learning|LLM"
+    },
+    {
+      "id": "appmod",
+      "label": "Application modernization",
+      "pattern": "moderni[sz]ation|legacy|software development"
+    },
+    {
+      "id": "border",
+      "label": "Border and vetting systems",
+      "pattern": "CBP|border|vetting|screening|biometric|immigration"
+    }
+  ],
+  "targetAgencies": [
+    "DHS",
+    "CBP",
+    "DOD",
+    "VA",
+    "HHS",
+    "GSA"
+  ],
+  "verifiedVehicles": [],
+  "pastPerformance": []
+}

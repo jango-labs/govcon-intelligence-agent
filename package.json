@@ -1,47 +1,54 @@
 {
-  "name": "govcon-intelligence-agent",
-  "version": "1.0.0-rc.1",
-  "description": "Open-source federal contracting (GovCon) opportunity intelligence agent: discovers opportunities from public sources, scores them, and writes a daily Excel report.",
+  "name": "federal-intelligence-hub",
+  "private": true,
+  "version": "2.0.0-rc.1",
   "type": "module",
-  "private": false,
-  "license": "MIT",
+  "description": "Federal Intelligence Hub - locally hosted GovCon intelligence, research and briefing platform.",
   "engines": {
     "node": ">=24"
   },
-  "bin": {
-    "govcon": "bin/govcon.mjs"
-  },
   "scripts": {
-    "govcon": "node bin/govcon.mjs",
-    "setup": "node bin/govcon.mjs setup",
-    "doctor": "node bin/govcon.mjs doctor",
-    "demo": "node bin/govcon.mjs demo",
-    "run": "node bin/govcon.mjs run",
-    "ask": "node bin/govcon.mjs ask",
-    "serve": "node bin/govcon.mjs serve",
-    "daemon": "node bin/govcon.mjs daemon",
+    "start": "node src/server/main.ts",
+    "worker": "node src/jobs/worker.ts",
+    "db:migrate": "node src/db/migrate.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "scan:secrets": "node scripts/scan-secrets.mjs",
-    "audit": "npm audit --omit=dev"
+    "hub": "node scripts/hub.ts",
+    "scan:secrets": "node scripts/scan-secrets.mjs"
   },
   "dependencies": {
-    "exceljs": "^4.4.0"
+    "@fastify/cookie": "^11.0.0",
+    "@fastify/multipart": "^9.4.0",
+    "@fastify/static": "^10.1.6",
+    "cheerio": "^1.0.0",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.0.0",
+    "imapflow": "^1.0.0",
+    "mailparser": "^3.7.0",
+    "nodemailer": "^10.1.1",
+    "pdfjs-dist": "^4.10.38",
+    "pg": "^8.13.0",
+    "playwright-core": "^1.50.0",
+    "zod": "^3.24.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/mailparser": "^3.4.0",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.11.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
   },
   "overrides": {
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.3"
   },
-  "keywords": [
-    "govcon",
-    "federal-contracting",
-    "sam-gov",
-    "usaspending",
-    "opportunity-intelligence",
-    "excel-report"
-  ]
+  "license": "MIT",
+  "optionalDependencies": {
+    "govcon": "0.3.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jango-labs/govcon-intelligence-agent.git"
+  }
 }
