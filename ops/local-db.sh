@@ -5,7 +5,7 @@ set -euo pipefail
 export LC_ALL="${LC_ALL:-C}"
 : "${FIH_PG_PASSWORD:?set FIH_PG_PASSWORD to a password of your choice}"
 STATE="${FIH_STATE_DIR:-$HOME/FedIntelState}"; PORT="${FIH_PG_PORT:-5440}"; DATA="$STATE/pgdata"
-[ -n "${FIH_PG_BIN:-}" ] && PATH="$FIH_PG_BIN:$PATH"
+if [ -n "${FIH_PG_BIN:-}" ]; then command -v cygpath >/dev/null && FIH_PG_BIN="$(cygpath -u "$FIH_PG_BIN")"; PATH="$FIH_PG_BIN:$PATH"; fi   # cygpath: Git Bash on Windows
 mkdir -p "$STATE/logs"; chmod 700 "$STATE"
 if [ ! -f "$DATA/PG_VERSION" ]; then
   PW="$(mktemp)"; trap 'rm -f "$PW"' EXIT; printf '%s' "$FIH_PG_PASSWORD" > "$PW"

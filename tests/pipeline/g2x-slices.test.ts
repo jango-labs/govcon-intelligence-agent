@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-const pgPw = () => execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'fih.postgres', '-a', 'fih', '-w']).toString().trim();
+const pgPw = () => process.env.FIH_PG_PASSWORD || execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'fih.postgres', '-a', 'fih', '-w']).toString().trim();
 vi.mock('../../src/secrets/keychain.ts', () => ({ getSecret: async (n: string) => (n === 'postgres' ? pgPw() : null), setSecret: async () => {}, deleteSecret: async () => {}, hasSecret: async () => false }));
 import { resetDb, closePool } from '../helpers.ts';
 import { setS } from '../../src/pipeline/settings.ts';

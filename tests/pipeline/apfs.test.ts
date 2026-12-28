@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const pgPw = () => execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'fih.postgres', '-a', 'fih', '-w']).toString().trim();
+const pgPw = () => process.env.FIH_PG_PASSWORD || execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'fih.postgres', '-a', 'fih', '-w']).toString().trim();
 vi.mock('../../src/secrets/keychain.ts', () => ({ getSecret: async (n: string) => (n === 'postgres' ? pgPw() : null), setSecret: async () => {}, deleteSecret: async () => {}, hasSecret: async () => false }));
 import { resetDb, closePool } from '../helpers.ts';
 import { q } from '../../src/db/pool.ts';

@@ -39,6 +39,7 @@ jobs:
       - name: Start a throwaway Postgres
         run: |
           brew install postgresql@17
+          echo "FIH_PG_BIN=$(brew --prefix postgresql@17)/bin" >> "$GITHUB_ENV"
           FIH_PG_BIN="$(brew --prefix postgresql@17)/bin" FIH_PG_PASSWORD=ci-only-throwaway FIH_STATE_DIR="$RUNNER_TEMP/fih" bash ops/local-db.sh
       - run: npm run typecheck
       - run: npm test

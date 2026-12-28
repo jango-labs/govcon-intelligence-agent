@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 const store = new Map<string, string>();
 import { execFileSync } from 'node:child_process';
-const pgPw = () => execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'fih.postgres', '-a', 'fih', '-w']).toString().trim();
+const pgPw = () => process.env.FIH_PG_PASSWORD || execFileSync('/usr/bin/security', ['find-generic-password', '-s', 'fih.postgres', '-a', 'fih', '-w']).toString().trim();
 vi.mock('../../src/secrets/keychain.ts', () => ({
   getSecret: async (n: string) => (n === 'postgres' ? pgPw() : store.get(n) ?? null), setSecret: async (n: string, v: string) => { store.set(n, v); }, deleteSecret: async (n: string) => { store.delete(n); }, hasSecret: async (n: string) => store.has(n),
 }));
