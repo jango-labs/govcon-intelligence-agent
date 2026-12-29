@@ -17,24 +17,24 @@
     "scan:secrets": "node scripts/scan-secrets.mjs"
   },
   "dependencies": {
-    "@fastify/cookie": "^11.0.0",
+    "@fastify/cookie": "^11.1.6",
     "@fastify/multipart": "^9.4.0",
     "@fastify/rate-limit": "^11.3.1",
     "@fastify/static": "^10.1.6",
     "exceljs": "^4.4.0",
-    "fastify": "^5.0.0",
+    "fastify": "^5.12.10",
     "imapflow": "^1.0.0",
     "mailparser": "^3.7.0",
     "nodemailer": "^10.1.1",
     "parse5": "^8.1.1",
     "pdfjs-dist": "^4.10.38",
     "pg": "^8.13.0",
-    "playwright-core": "^1.50.0",
+    "playwright-core": "^1.66.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/mailparser": "^3.4.0",
-    "@types/node": "^24.0.0",
+    "@types/mailparser": "^3.10.0",
+    "@types/node": "^24.19.5",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.11.0",
     "typescript": "^5.7.0",
@@ -46,7 +46,7 @@
   },
   "license": "MIT",
   "optionalDependencies": {
-    "govcon": "0.3.4"
+    "govcon": "0.3.6"
   },
   "repository": {
     "type": "git",
