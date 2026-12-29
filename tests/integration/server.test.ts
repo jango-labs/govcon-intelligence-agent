@@ -49,6 +49,10 @@ describe('authentication and request protection', () => {
     let last = 0; for (let i = 0; i < 10; i++) last = (await call('POST', '/api/login', { username: 'victim', password: 'nope-nope-nope-1' }, { 'x-forwarded-for': '203.0.113.9' })).statusCode;
     expect(last).toBe(429);
   });
+  it('caps how many requests one client can make per minute', async () => {
+    const small = await buildApp({ rateLimitPerMinute: 3 });
+    try { const codes: number[] = []; for (let i = 0; i < 5; i++) codes.push((await small.inject({ method: 'GET', url: '/api/health' })).statusCode); expect(codes).toEqual([200, 200, 200, 429, 429]); } finally { await small.close(); }
+  });
 });
 
 describe('secrets handling', () => {

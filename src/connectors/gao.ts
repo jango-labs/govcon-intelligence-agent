@@ -5,6 +5,7 @@ import { findAgencies } from '../intel/agencies.ts';
 import { classify } from '../intel/classify.ts';
 import { scoreDevelopment } from '../intel/score.ts';
 import { loadWeights } from '../intel/store.ts';
+import { decodeEntities, stripTags } from '../util/text.ts';
 
 const FEED = 'https://www.gao.gov/rss/reports.xml';
 const RELEVANT = /\b(acquisition|procurement|contract(s|ing|or)?|IT\b|information technology|cyber|artificial intelligence|\bAI\b|cloud|moderni[sz]ation|software|data|telecommunications|EIS|legacy|portfolio|DOD|DHS|VA\b|health|CMS|IRS)\b/i;
@@ -13,7 +14,7 @@ export interface RssItem { title: string; link: string; description: string; pub
 export function parseRss(xml: string): RssItem[] {
   const items: RssItem[] = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
-    const g = (tag: string) => (new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`).exec(m[1])?.[1] ?? '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/\s+/g, ' ').trim();
+    const g = (tag: string) => decodeEntities(stripTags((new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`).exec(m[1])?.[1] ?? '').replace(/<!\[CDATA\[|\]\]>/g, ''))).replace(/\s+/g, ' ').trim();
     items.push({ title: g('title'), link: g('link'), description: g('description'), pubDate: g('pubDate') || null });
   }
   return items;

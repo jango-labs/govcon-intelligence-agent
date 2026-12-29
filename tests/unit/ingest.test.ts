@@ -104,6 +104,13 @@ describe('mailbox sender verification', () => {
     const m = await simpleParser(eml('G2X <admin@g2xchange.com>', 'dkim=pass header.d=evil.example'));
     expect(evaluateMessage(m, cfg).accept).toBe(false);
   });
+  it('rejects a lookalike signing domain and accepts a real subdomain', async () => {
+    const from = 'News <admin@news.example>', allow = { ...cfg, allowlist: ['news.example'] };
+    for (const auth of ['dkim=pass header.d=notnews.example', 'dkim=pass header.d=news.example.evil.example', 'spf=pass smtp.mailfrom=bounce@notnews.example', 'spf=pass smtp.mailfrom=news.example.evil.example'])
+      expect(evaluateMessage(await simpleParser(eml(from, auth)), allow).accept, auth).toBe(false);
+    for (const auth of ['dkim=pass header.d=mail.news.example', 'dkim=pass header.i=@news.example', 'dkim=pass header.i=news@news.example', 'spf=pass smtp.mailfrom=bounce@news.example'])
+      expect(evaluateMessage(await simpleParser(eml(from, auth)), allow).accept, auth).toBe(true);
+  });
   it('rejects unknown senders', async () => {
     const m = await simpleParser(eml('x@evil.example', 'dkim=pass header.d=evil.example'));
     expect(evaluateMessage(m, cfg)).toMatchObject({ accept: false });

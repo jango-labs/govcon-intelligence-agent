@@ -4,6 +4,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { q } from '../db/pool.ts';
+import { decodeEntities, stripTags } from '../util/text.ts';
 const exec = promisify(execFile);
 
 export interface Keyword { id?: number; term: string; category: string; synonyms: string[]; exclusions: string[]; weight: number; enabled: boolean }
@@ -11,7 +12,7 @@ export interface Keyword { id?: number; term: string; category: string; synonyms
 /** Read paragraphs from a .docx (zip of XML) without any extra dependency. */
 export async function readDocxParagraphs(path: string): Promise<string[]> {
   const { stdout } = await exec('/usr/bin/unzip', ['-p', path, 'word/document.xml'], { maxBuffer: 20 * 1024 * 1024 });
-  return stdout.split(/<\/w:p>/).map((p) => p.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return stdout.split(/<\/w:p>/).map((p) => decodeEntities(stripTags(p, '')).replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 
 // Default category and curated synonyms by term (the user can edit both in the UI; the DOCX stays authoritative for the term list).
