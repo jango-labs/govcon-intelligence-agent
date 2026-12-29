@@ -111,6 +111,10 @@ describe('mailbox sender verification', () => {
     for (const auth of ['dkim=pass header.d=mail.news.example', 'dkim=pass header.i=@news.example', 'dkim=pass header.i=news@news.example', 'spf=pass smtp.mailfrom=bounce@news.example'])
       expect(evaluateMessage(await simpleParser(eml(from, auth)), allow).accept, auth).toBe(true);
   });
+  it('ignores an Authentication-Results header the sender added', async () => {
+    const m = await simpleParser(eml('G2X <admin@g2xchange.com>', 'dkim=fail header.d=g2xchange.com\r\nAuthentication-Results: forged; dkim=pass header.d=g2xchange.com'));
+    expect(evaluateMessage(m, cfg).accept).toBe(false);
+  });
   it('rejects unknown senders', async () => {
     const m = await simpleParser(eml('x@evil.example', 'dkim=pass header.d=evil.example'));
     expect(evaluateMessage(m, cfg)).toMatchObject({ accept: false });

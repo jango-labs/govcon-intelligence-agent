@@ -39,7 +39,9 @@ export function evaluateMessage(m: ParsedMail, cfg: { allowlist: string[]; trust
   const fromAddr = (m.from?.value[0]?.address ?? '').toLowerCase();
   const fromDom = domainOf(fromAddr);
   const html = typeof m.html === 'string' ? m.html : '';
-  const auth = String(m.headers.get('authentication-results') ?? '');
+  // Only the topmost Authentication-Results header counts: the receiving server adds it above anything the sender wrote.
+  const results = m.headers.get('authentication-results');
+  const auth = String((Array.isArray(results) ? results[0] : results) ?? '');
   // The signing domain must be the claimed domain or a subdomain of it: "notg2x.com" and "g2x.com.example.net" do not count.
   const authPass = (dom: string) => {
     const aligned = `(?:[\\w-]+\\.)*${escapeRegExp(dom)}(?![\\w-]|\\.\\w)`;
