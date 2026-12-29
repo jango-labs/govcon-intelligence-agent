@@ -51,16 +51,22 @@ function dropEverywhere(c: BriefingContent, devId?: number) {
 export function applyOps(content: BriefingContent, ops: EditOp[]): BriefingContent {
   const c: BriefingContent = JSON.parse(JSON.stringify(content));
   const sec = (id: string) => { const s = c.sections.find((x) => x.id === id); if (!s) throw new Error(`no section ${id}`); return s; };
+  // Edit operations come from the browser: positions must be real array entries and field names known ones,
+  // so that a value such as "__proto__" can never reach an object's prototype.
+  const at = <T>(list: T[] | undefined, i: unknown): T => {
+    if (!list || typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= list.length) throw new Error(`no entry ${String(i)}`);
+    return list[i];
+  };
   for (const o of ops) {
     switch (o.op) {
       case 'title': c.meta.title = o.value; break;
-      case 'headline': sec(o.section).items![o.index].headline = o.value; break;
-      case 'text': sec(o.section).items![o.index][o.field] = o.value; break;
-      case 'bullet': sec(o.section).bullets![o.index].text = o.value; break;
-      case 'priority': { const s = sec(o.section); s.items![o.index].priority = o.value; s.items!.sort((a, b) => b.priority - a.priority); break; }
-      case 'commentary': { const s = sec(o.section); if (o.index === undefined) s.commentary = o.value; else s.items![o.index].commentary = o.value; break; }
-      case 'remove': { const s = sec(o.section); if (o.item === 'section' || o.index === undefined) s.removed = true; else if (s.items && o.item !== 'bullet' && o.item !== 'row') { s.items[o.index].removed = true; dropEverywhere(c, s.items[o.index].devId); } else if (o.item === 'row' && s.table) { s.table.rows.splice(o.index, 1); s.table.devIds?.splice(o.index, 1); } else if (s.bullets) s.bullets[o.index].removed = true; break; }
-      case 'restore': { const s = sec(o.section); if (o.index === undefined) s.removed = false; else if (s.items && o.item !== 'bullet') s.items[o.index].removed = false; else if (s.bullets) s.bullets[o.index].removed = false; break; }
+      case 'headline': at(sec(o.section).items, o.index).headline = o.value; break;
+      case 'text': { if (o.field !== 'what' && o.field !== 'why' && o.field !== 'next') throw new Error('unknown field'); at(sec(o.section).items, o.index)[o.field] = o.value; break; }
+      case 'bullet': at(sec(o.section).bullets, o.index).text = o.value; break;
+      case 'priority': { const s = sec(o.section); at(s.items, o.index).priority = o.value; s.items!.sort((a, b) => b.priority - a.priority); break; }
+      case 'commentary': { const s = sec(o.section); if (o.index === undefined) s.commentary = o.value; else at(s.items, o.index).commentary = o.value; break; }
+      case 'remove': { const s = sec(o.section); if (o.item === 'section' || o.index === undefined) s.removed = true; else if (s.items && o.item !== 'bullet' && o.item !== 'row') { const it = at(s.items, o.index); it.removed = true; dropEverywhere(c, it.devId); } else if (o.item === 'row' && s.table) { s.table.rows.splice(o.index, 1); s.table.devIds?.splice(o.index, 1); } else if (s.bullets) at(s.bullets, o.index).removed = true; break; }
+      case 'restore': { const s = sec(o.section); if (o.index === undefined) s.removed = false; else if (s.items && o.item !== 'bullet') at(s.items, o.index).removed = false; else if (s.bullets) at(s.bullets, o.index).removed = false; break; }
       case 'move_section': { const i = c.sections.findIndex((x) => x.id === o.section); const [s] = c.sections.splice(i, 1); c.sections.splice(Math.max(0, Math.min(c.sections.length, o.to)), 0, s); break; }
       case 'move_item': { const s = sec(o.section); const [it] = s.items!.splice(o.index, 1); s.items!.splice(o.to, 0, it); break; }
     }

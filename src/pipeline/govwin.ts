@@ -3,7 +3,7 @@
 //  - Auth-failure guard: the guide warns of a 30-minute lock after 5 failures, so we stop after 2 until the credentials change.
 //  - Organisation quota (4,000 calls / rolling hour, shared) is tracked in a local ledger with a conservative configurable ceiling.
 //  - Paging: max 100 per page; every page up to meta.paging.totalCount is fetched, and incomplete retrieval is reported, never hidden.
-import { createHash } from 'node:crypto';
+import { scryptSync } from 'node:crypto';
 import { q } from '../db/pool.ts';
 import { getSecret, setSecret, deleteSecret } from '../secrets/keychain.ts';
 import { SetupRequired } from '../util/http.ts';
@@ -34,7 +34,8 @@ export async function govwinCreds(): Promise<Creds | null> {
   return clientId && clientSecret && username && password ? { clientId, clientSecret, username, password } : null;
 }
 export async function govwinConfigured() { return !!(await govwinCreds()); }
-const fingerprint = (c: Creds) => createHash('sha256').update([c.clientId, c.clientSecret, c.username, c.password].join('\u0000')).digest('hex').slice(0, 16);
+// Stored in the database to notice changed credentials, so it uses a slow hash: it must not help anyone guess the password.
+const fingerprint = (c: Creds) => scryptSync([c.clientSecret, c.username, c.password].join('\u0000'), `fih-govwin:${c.clientId}`, 8).toString('hex');
 
 async function authLock(c: Creds): Promise<{ failures: number; fp: string } | null> {
   const r = await q(`select value from setting where key='pipeline.govwin.auth_lock'`);

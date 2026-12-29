@@ -189,7 +189,7 @@ async function handleIncumbent(c: Ctx, p: Parsed, base: Answer, a: AwardDetail):
   const topic = (base.focus?.topic ?? a.description).replace(/^EO \d+\s*-\s*/i, '');
   const variants = [...new Set([topic, topic.replace(/system/i, '').trim()])].filter((v) => v.length > 5);
   const g2x = await g2xNote(c);
-  const def = AGENCIES.find((x) => a.subAgency && x.name.toLowerCase() === String(a.subAgency).toLowerCase().replace(/ and /g, ' & ').replace(/ & /g, ' & ')) ?? AGENCIES.find((x) => a.subAgency && String(a.subAgency).toLowerCase().includes(x.name.toLowerCase().replace(/^u\.s\. /, '')));
+  const def = AGENCIES.find((x) => a.subAgency && x.name.toLowerCase() === String(a.subAgency).toLowerCase().replace(/ and /g, ' & ')) ?? AGENCIES.find((x) => a.subAgency && String(a.subAgency).toLowerCase().includes(x.name.toLowerCase().replace(/^u\.s\. /, '')));
   if (!g2x.signedIn) return { ...base, confidence: 'low', verification: 'unverified', direct: G2X_DOWN, facts: [] };
   const found = new Map<string, Holding & { active?: boolean }>();
   for (const v of variants) { const r = await c.tool('research.find_named_awards(predecessor)', { topic: v, agency: def?.key }, () => findNamedAwards({ topic: v, acronyms: [], agency: def }), (x) => x.matches.length); for (const m of r?.matches ?? []) if (m.piid !== a.piid) found.set(m.piid, m); }

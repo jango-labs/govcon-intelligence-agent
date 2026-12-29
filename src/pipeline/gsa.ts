@@ -7,10 +7,10 @@ import { classHint } from './normalize.ts';
 import type { Candidate, SourceCoverage } from './types.ts';
 import { getS } from './settings.ts';
 import { rangeLowerBound } from './apfs.ts';
+import { decodeEntities } from '../util/text.ts';
 
 export const gsaBase = () => (process.env.FIH_GSA_URL ?? 'https://ag-dashboard.acquisitiongateway.gov/api/v3.0/resources/forecast-search').replace(/\/$/, '');
-const ent = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
-const text = (html: unknown) => ent(String(html ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, ' ')).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+const text = (html: unknown) => decodeEntities(String(html ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, ' ')).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
 const isoOf = (html: unknown): string[] => [...String(html ?? '').matchAll(/datetime="(\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]);
 const AG_ID = /^AG\d+_\d+$/;
 

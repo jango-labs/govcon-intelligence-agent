@@ -1,8 +1,9 @@
 // Source → Candidate normalisation. GovWin money fields are in THOUSANDS of dollars (oppValue, estimatedValue); dates are kept as given (ET).
 import type { Candidate, Incumbent } from './types.ts';
 import { normalizeOrg } from './scope.ts';
+import { decodeEntities, stripTags } from '../util/text.ts';
 
-export const stripHtml = (s: unknown) => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+export const stripHtml = (s: unknown) => decodeEntities(stripTags(String(s ?? ''))).replace(/\s+/g, ' ').trim();
 export const toDate = (v: unknown): string | null => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v ?? '')); return m ? m[1] : null; };
 const bool = (v: unknown) => String(v).toLowerCase() === 'true';
 /** GovWin money is in thousands of dollars; "0" means "not estimated", not zero dollars. */

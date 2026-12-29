@@ -8,6 +8,7 @@ import { ingestHtmlEmail, type IngestResult } from '../ingest/pipeline.ts';
 import { detectProvider } from '../ingest/html.ts';
 import { logger } from '../util/log.ts';
 import { SetupRequired } from '../util/http.ts';
+import { escapeRegExp } from '../util/text.ts';
 
 export interface YahooConfig { username: string; trustedForwarders: string[]; folders: { folder: string; allowlist: string[] }[] }
 /** The two newsletter feeds are switched on and configured separately: each has its own mailbox folder and sender list. */
@@ -38,8 +39,14 @@ export function evaluateMessage(m: ParsedMail, cfg: { allowlist: string[]; trust
   const fromAddr = (m.from?.value[0]?.address ?? '').toLowerCase();
   const fromDom = domainOf(fromAddr);
   const html = typeof m.html === 'string' ? m.html : '';
-  const auth = String(m.headers.get('authentication-results') ?? '');
-  const authPass = (dom: string) => new RegExp(`dkim=pass[^;]*header\\.[di]=@?[\\w.-]*${dom.replace(/\./g, '\\.')}`, 'i').test(auth) || (/spf=pass/i.test(auth) && new RegExp(`smtp\\.mailfrom=[^;\\s]*${dom.replace(/\./g, '\\.')}`, 'i').test(auth));
+  // Only the topmost Authentication-Results header counts: the receiving server adds it above anything the sender wrote.
+  const results = m.headers.get('authentication-results');
+  const auth = String((Array.isArray(results) ? results[0] : results) ?? '');
+  // The signing domain must be the claimed domain or a subdomain of it: "notg2x.com" and "g2x.com.example.net" do not count.
+  const authPass = (dom: string) => {
+    const aligned = `(?:[\\w-]+\\.)*${escapeRegExp(dom)}(?![\\w-]|\\.\\w)`;
+    return new RegExp(`dkim=pass[^;]*header\\.[di]=(?:[\\w.+-]*@)?${aligned}`, 'i').test(auth) || (/spf=pass/i.test(auth) && new RegExp(`smtp\\.mailfrom=(?:[^;\\s@]*@)?${aligned}`, 'i').test(auth));
+  };
   if (inAllowlist(fromDom, cfg.allowlist)) {
     if (!authPass(fromDom)) return { accept: false, reason: `From ${fromDom} is allow-listed but DKIM/SPF did not verify`, provider: 'unknown', forwarded: false, from: fromAddr };
     const prov = detectProvider(fromAddr, m.subject ?? '', html);

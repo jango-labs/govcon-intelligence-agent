@@ -26,7 +26,7 @@ function addMonths(d: Date, m: number) { const x = new Date(d); x.setMonth(x.get
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export function parseQuestion(raw: string, focus?: Focus | null, now = new Date(), prev?: StoredQuery | null, hasRefs = false): Parsed {
-  const text = raw.trim().replace(/\s+pr\s+/g, ' or ').replace(/\s+adn\s+/g, ' and ').replace(/\s+teh\s+/g, ' the ');
+  const text = raw.trim().replace(/(?<=\s)pr(?=\s)/g, 'or').replace(/(?<=\s)adn(?=\s)/g, 'and').replace(/(?<=\s)teh(?=\s)/g, 'the');
   const lower = text.toLowerCase();
   const agencies = findAgencies(text);
   const p: Parsed = { raw: text, intent: 'search', agencies, keywords: [], officeTerms: [], inherited: [], followUp: false, limit: 10 };

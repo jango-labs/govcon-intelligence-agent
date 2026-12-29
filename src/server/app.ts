@@ -2,6 +2,7 @@
 import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyReply } from 'fastify';
 import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
+import rateLimit from '@fastify/rate-limit';
 import fstatic from '@fastify/static';
 import { z } from 'zod';
 import { readFile } from 'node:fs/promises';
@@ -35,12 +36,14 @@ const SECRET_NAMES = new Set<SecretName>(['sam_gov_api_key', 'yahoo_app_password
 const SETTING_KEYS = new Set(['scoring.weights', 'distribution.rights', 'distribution.scope', 'yahoo.username', 'feeds.g2x.enabled', 'feeds.g2x.folder', 'feeds.g2x.allowlist', 'feeds.osai.enabled', 'feeds.osai.folder', 'feeds.osai.allowlist', 'yahoo.trusted_forwarders', 'storage.keep_raw',
   'publication.email.enabled', 'publication.teams.enabled', 'publication.email.recipients', 'publication.email.smtp', 'obsidian.enabled', 'obsidian.path', 'llm.provider', 'llm.model', 'llm.monthly_cost_cap_usd', 'profile.company']);
 
-export interface AppOpts { secureCookies?: boolean; logRequests?: boolean }
+export interface AppOpts { secureCookies?: boolean; logRequests?: boolean; rateLimitPerMinute?: number }
 
 export async function buildApp(opts: AppOpts = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false, bodyLimit: 12 * 1024 * 1024, trustProxy: true });
   // Browsers send content-type: application/json on body-less DELETE/POST; accept an empty body as {} instead of a 400
   app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => { try { done(null, body && String(body).trim() ? JSON.parse(String(body)) : {}); } catch { const e = new Error('invalid JSON') as Error & { statusCode: number }; e.statusCode = 400; done(e, undefined); } });
+  // Per-client request ceiling, far above normal use of the pages. Sign-in also has its own failed-attempt lockout.
+  await app.register(rateLimit, { max: opts.rateLimitPerMinute ?? 600, timeWindow: '1 minute' });
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024, files: 5 } });
 

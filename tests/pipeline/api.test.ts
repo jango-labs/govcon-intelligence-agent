@@ -151,7 +151,7 @@ describe('publishing after a run (OneDrive folder copy, Teams summary)', () => {
       expect((await call('PUT', '/api/pipeline/settings/pipeline.publish.onedrive_dir', { value: cs })).statusCode).toBe(200); expect((await call('PUT', '/api/pipeline/settings/pipeline.publish.teams', { value: true })).statusCode).toBe(200);
       await setS('pipeline.export_rights', 'unconfirmed'); expect((await publishReport(run)).onedrive).toMatch(/blocked/); expect(existsSync(cs)).toBe(false);
       await setS('pipeline.export_rights', 'confirmed_internal'); store.set('teams_webhook', 'https://example.invalid/hook');
-      globalThis.fetch = (async (u: any, o: any) => { if (String(u).startsWith('https://example.invalid')) { sent.push(JSON.parse(o.body)); return new Response('1', { status: 200 }); } return realFetch(u, o); }) as any;
+      globalThis.fetch = (async (u: any, o: any) => { if (new URL(String(u)).hostname === 'example.invalid') { sent.push(JSON.parse(o.body)); return new Response('1', { status: 200 }); } return realFetch(u, o); }) as any;
       const out = await publishReport(run); expect(out.onedrive).toMatch(/copied to/); expect(out.teams).toBe('posted'); expect(readdirSync(cs).some((f) => /^GovCon_Pipeline_.*\.xlsx$/.test(f))).toBe(true);
       expect(sent[0].text).toMatch(/GovCon pipeline/); expect(sent[0].text).toMatch(/Internal use only/); expect(sent[0].text).not.toMatch(/Agentic|Cloud Migration/);          // counts and coverage only, no opportunity details
       store.delete('teams_webhook'); expect((await publishReport(run)).teams).toMatch(/no Teams webhook/);
