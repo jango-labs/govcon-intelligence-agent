@@ -53,6 +53,8 @@ export function evaluateMessage(m: ParsedMail, cfg: { allowlist: string[]; trust
     return html ? { accept: true, reason: 'allow-listed sender, authentication passed', provider: prov, html, from: m.from?.text ?? fromAddr, forwarded: false } : { accept: false, reason: 'no HTML body', provider: prov, forwarded: false, from: fromAddr };
   }
   if (cfg.trustedForwarders.map((x) => x.toLowerCase()).includes(fromAddr)) {
+    // A From line is easy to fake, so the forwarder's own domain has to pass the same check as a newsletter sender.
+    if (!authPass(fromDom)) return { accept: false, reason: `trusted forwarder ${fromAddr} but DKIM/SPF did not verify`, provider: 'unknown', forwarded: true, from: fromAddr };
     // forwarded: original From line inside the body ("From: X <x@orangeslices.ai>") or an attached message
     const text = `${m.text ?? ''}\n${html.replace(/<[^>]+>/g, ' ')}`;
     const orig = /From:\s*(?:[^<\n]*<)?([\w.+-]+@[\w.-]+)>?/i.exec(text);
