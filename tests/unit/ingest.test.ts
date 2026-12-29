@@ -115,6 +115,12 @@ describe('mailbox sender verification', () => {
     const m = await simpleParser(eml('G2X <admin@g2xchange.com>', 'dkim=fail header.d=g2xchange.com\r\nAuthentication-Results: forged; dkim=pass header.d=g2xchange.com'));
     expect(evaluateMessage(m, cfg).accept).toBe(false);
   });
+  it('rejects forwarded mail when the forwarder itself does not verify', async () => {
+    const fwd = cfg.trustedForwarders[0], dom = fwd.split('@')[1];
+    const body = '<p>From: OrangeSlices &lt;OSFreshSqueezedDaily@orangeslices.ai&gt;<br>stuff</p>';
+    for (const auth of [`dkim=fail header.d=${dom}`, 'dkim=pass header.d=evil.example'])
+      expect(evaluateMessage(await simpleParser(eml(fwd, auth, body)), cfg).accept, auth).toBe(false);
+  });
   it('rejects unknown senders', async () => {
     const m = await simpleParser(eml('x@evil.example', 'dkim=pass header.d=evil.example'));
     expect(evaluateMessage(m, cfg)).toMatchObject({ accept: false });
